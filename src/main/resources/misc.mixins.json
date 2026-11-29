@@ -8,6 +8,7 @@
         "defaultRequire": 1
     },
     "mixins": [
+        "create.PackagerBlockEntityMixin",
         "ItemHandlerHelperMixin",
         "MobTraitCapMixin",
         "TripleStripCapeMixin",
@@ -23,6 +24,7 @@
     ],
     "client": [
         "client.BrandingControlMixin",
+        "client.GunSmithTableScreenMixin",
         "client.OpenCreateMenuButtonHandlerMixin",
         "client.SplashManagerMixin"
     ]
