@@ -33,9 +33,9 @@ import java.util.Optional;
  *   <li>饮用耗时 32 tick(1.6 秒)与饮用音效均与原版药水一致,播放喝药水的手臂动画。</li>
  *   <li>传送目标 = 玩家个人的复活点(床 / 重生锚),跨维度有效。</li>
  *   <li>饮用后退还一个玻璃瓶,背包满则原地掉落;创造模式既不消耗也不返还。</li>
- *   <li>获取:玩家击杀带恶意等级的敌对生物时按概率掉落
- *       (配置在 {@code data/misc/kill_reward/rewards.json},概率 = 怪物恶意等级 × 0.001);
- *       也可从创造模式标签页(L2Hostility 页)或 {@code /give @p misc:recall_potion} 取得。</li>
+ *   <li>获取:创造模式标签页(L2Hostility 页)或 {@code /give @p misc:recall_potion};
+ *       击杀掉落已随 kill_reward 机制迁移至 {@code worlds_blessing} 模组
+ *       (配置在 data/worlds_blessing/kill_reward/rewards.json)。</li>
  * </ul>
  *
  * <p><strong>与上游的刻意差异</strong>
@@ -47,7 +47,7 @@ import java.util.Optional;
  *   <li>重生锚充能的处理按<em>意图</em>而非字面量:见 {@link #teleportToRespawn} 内的说明。</li>
  *   <li>饮用时长(上游 100 tick)与饮用音效(上游 {@code HONEY_DRINK})均改为与原版药水一致,
  *       即 32 tick 与 {@code GENERIC_DRINK}。</li>
- *   <li>上游没有任何战利品表(文档 §6),本模组额外挂了本仓库既有的 kill_reward 掉落。</li>
+ *   <li>上游没有任何战利品表(文档 §6);击杀掉落由 {@code worlds_blessing} 模组的 kill_reward 机制提供。</li>
  * </ol>
  *
  * <p><strong>移植用到的 1.20.1 等价 API</strong>(上游是 1.21.1,下列 API 在本版不存在):

@@ -34,8 +34,8 @@ import java.util.UUID;
  *   <li>hostility 难度等级修正:-50(降低佩戴者难度)。</li>
  *   <li>作为恶意诅咒装备时,额外提供 2 个 {@code hostility_curse} 诅咒槽容量。</li>
  *   <li>死亡时永不掉落(ALWAYS_KEEP)。</li>
- *   <li>获取:击杀 L2Hostility 怪物时按数据包 kill_reward/rewards.json 的概率掉落
- *       (概率 = 怪物恶意等级 × 配置 chance, 可重复获取)。</li>
+ *   <li>获取:击杀掉落已随 kill_reward 机制迁移至 {@code worlds_blessing} 模组
+ *       (数据包 data/worlds_blessing/kill_reward/rewards.json, 概率 = 怪物恶意等级 × 配置 chance)。</li>
  * </ul>
  */
 public class TimidCurseItem extends CurseCurioItem {
