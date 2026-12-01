@@ -4,6 +4,7 @@ import com.frnc.misc.Config;
 import com.frnc.misc.Misc;
 import dev.xkmc.l2hostility.content.capability.chunk.ChunkDifficulty;
 import dev.xkmc.l2hostility.content.capability.mob.MobTraitCap;
+import dev.xkmc.l2hostility.init.data.LHConfig;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
@@ -44,6 +45,12 @@ public class ApotheoticL2HostilityHandler
         if (difficulty.isPresent())
         {
             cap.init(level, living, difficulty.get());
+
+            // 对齐 L2Hostility 对刷怪笼产物的处理: 原版路径在 CapabilityEvents.initMob 里,
+            // 初始化成功且 spawnType == SPAWNER 时会写入 dropRateFromSpawner。
+            // 神化刷怪笼在 LyingLevel 中取不到难度, 根本走不到那一步; 这里补同一步,
+            // 否则这些生物既拿到了等级, 又逃避了掉落率惩罚。
+            cap.dropRate = LHConfig.COMMON.dropRateFromSpawner.get();
         }
     }
 }
