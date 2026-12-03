@@ -11,6 +11,7 @@
         "create.PackagerBlockEntityMixin",
         "ItemHandlerHelperMixin",
         "l2hostility.DivinityCrossMixin",
+        "l2hostility.InfinityGloveMixin",
         "MobTraitCapMixin",
         "TripleStripCapeMixin",
         "spore.BloaterMixin",

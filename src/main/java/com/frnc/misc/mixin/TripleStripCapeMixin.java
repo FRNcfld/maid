@@ -20,7 +20,7 @@ import java.util.UUID;
  *
  * <p>原版 {@code TripleStripCape#getAttributeModifiers} 自己 new 一个空 multimap, 只写入
  * {@code back +3.0}。这里在 HEAD 直接取消并返回全新的 multimap, 因此<strong>替换</strong>掉原来的 +3,
- * 改为: 护符(charm) +4、戒指(ring) +2、手饰(hands) +2、背饰(back) +2、首饰(head) +1。
+ * 改为: 手饰(hands) +2、护符(charm) +4、背饰(back) +2、胸饰(body) +1。
  *
  * <p>只覆写这一个方法, 披风的其他行为 (包括 {@code SingletonItem#canEquip} 的"每人限一件") 原样保留。
  *
@@ -34,23 +34,21 @@ import java.util.UUID;
 @Mixin(value = TripleStripCape.class, remap = false)
 public abstract class TripleStripCapeMixin
 {
-    private static final int CHARM_SLOTS = 4;
-    private static final int RING_SLOTS = 2;
     private static final int HANDS_SLOTS = 2;
+    private static final int CHARM_SLOTS = 4;
     private static final int BACK_SLOTS = 2;
-    private static final int HEAD_SLOTS = 1;
+    private static final int BODY_SLOTS = 1;
 
     @Inject(method = "getAttributeModifiers", at = @At("HEAD"), cancellable = true, remap = false)
     private void misc$slotModifiers(SlotContext slotContext, UUID uuid, ItemStack stack,
             CallbackInfoReturnable<Multimap<Attribute, AttributeModifier>> cir)
     {
         Multimap<Attribute, AttributeModifier> map = HashMultimap.create();
-        // 槽位标识符来自 Curios 内置槽位: charm 护符 / ring 戒指 / hands 手饰 / back 背饰 / head 首饰
-        CuriosApi.addSlotModifier(map, "charm", uuid, CHARM_SLOTS, AttributeModifier.Operation.ADDITION);
-        CuriosApi.addSlotModifier(map, "ring", uuid, RING_SLOTS, AttributeModifier.Operation.ADDITION);
+        // 槽位标识符来自 Curios 内置槽位: hands 手饰 / charm 护符 / back 背饰 / body 胸饰
         CuriosApi.addSlotModifier(map, "hands", uuid, HANDS_SLOTS, AttributeModifier.Operation.ADDITION);
+        CuriosApi.addSlotModifier(map, "charm", uuid, CHARM_SLOTS, AttributeModifier.Operation.ADDITION);
         CuriosApi.addSlotModifier(map, "back", uuid, BACK_SLOTS, AttributeModifier.Operation.ADDITION);
-        CuriosApi.addSlotModifier(map, "head", uuid, HEAD_SLOTS, AttributeModifier.Operation.ADDITION);
+        CuriosApi.addSlotModifier(map, "body", uuid, BODY_SLOTS, AttributeModifier.Operation.ADDITION);
         cir.setReturnValue(map);
     }
 }
