@@ -56,11 +56,13 @@ versionRange="[6,)"
 ordering="AFTER"
 side="BOTH"
 
+# ordering=AFTER: 本模组在 assets/l2hostility/lang 下覆盖了神圣十字的 tooltip,
+# 语言文件按资源包(即模组加载)顺序合并、后加载者覆盖先加载者, 故必须排在 l2hostility 之后。
 [[dependencies.misc]]
 modId="l2hostility"
 mandatory=true
 versionRange="[2.5.19,)"
-ordering="NONE"
+ordering="AFTER"
 side="BOTH"
 
 # 直接依赖: TimidCurseItem 实现了 Curios 的 ICurio / 使用 CuriosApi 与 SlotContext。
