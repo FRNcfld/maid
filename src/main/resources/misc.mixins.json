@@ -21,7 +21,13 @@
         "spore.ChemistMixin",
         "spore.GastGeberMixin",
         "spore.HandlerEventsMixin",
+        "spore.InfectedExoskeletonMixin",
+        "spore.InfectedUpHelmetMixin",
+        "spore.InfectedUpPantsMixin",
+        "spore.LivingExoskeletonMixin",
         "spore.OrganiteBlockMixin",
+        "spore.SporeHorseFleshArmorMixin",
+        "spore.SporeHorseLivingArmorMixin",
         "spore.SporeBurstSupportMixin"
     ],
     "client": [

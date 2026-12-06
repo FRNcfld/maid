@@ -50,11 +50,16 @@ public abstract class DivinityCrossMixin
     /**
      * 把原版工具提示里"净化效果不会清除1级的正面效果"这一行替换为本模组的文案。
      *
-     * <p>目标方法里只有一处 {@code List#add} (追加说明行), 且该方法签名在 l2hostility 内不会被混淆。
-     * 直接忽略传入的原组件, 换成 {@code tooltip.misc.divinity_cross}, 与 {@link #misc$keepAllBeneficialEffects}
-     * 的新行为保持一致。
+     * <p>目标方法里只有一处 {@code List#add} (追加说明行)。直接忽略传入的原组件,
+     * 换成 {@code tooltip.misc.divinity_cross}, 与 {@link #misc$keepAllBeneficialEffects} 的新行为保持一致。
+     *
+     * <p>方法名必须<strong>同时列出</strong> named 与 SRG 两种写法: {@code appendHoverText} 是覆写
+     * MC {@code Item} 的方法, 模组 jar 在生产环境会被重混淆为 {@code m_7373_}; 而 Mixin AP 无法为
+     * 第三方模组类的 MC 覆写方法生成 refmap 条目 (refmap 只记录 MC 自身的成员), 所以这里用
+     * {@code remap = false} 关闭重映射、手动给出两个名字: 开发环境命中 named, 生产环境命中 SRG。
+     * {@code @At} 的目标是 JDK 的 {@code java.util.List}, 本来就不参与重映射, 无副作用。
      */
-    @Redirect(method = "appendHoverText", at = @At(value = "INVOKE",
+    @Redirect(method = {"appendHoverText", "m_7373_"}, at = @At(value = "INVOKE",
             target = "Ljava/util/List;add(Ljava/lang/Object;)Z"), remap = false)
     private boolean misc$replaceTooltip(List<Component> tooltip, Object ignored)
     {

@@ -25,4 +25,4 @@ public abstract class BrauereiMixin
     {
         return GasMaskProtection.headItemForMaskChecks(entity, slot);
     }
-}
+}          
