@@ -9,6 +9,11 @@
     },
     "mixins": [
         "create.PackagerBlockEntityMixin",
+        "spore.AdaptableProjectileGuardMixin",
+        "spore.BileProjectileGuardMixin",
+        "spore.HarpoonProjectileGuardMixin",
+        "spore.StingerProjectileGuardMixin",
+        "spore.SyringeProjectileGuardMixin",
         "ItemHandlerHelperMixin",
         "l2hostility.DivinityCrossMixin",
         "l2hostility.InfinityGloveMixin",
