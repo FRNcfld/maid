@@ -16,6 +16,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * ItemHandlerHelper.canItemStacksStack 做严格 NBT 比较。神化词缀物品 NBT 含随机词缀数值/耐久,
  * 导致按词缀装备取出失败。本 Mixin 使两个神化词缀装备若词缀身份相同 (同物品+稀有度+词缀ID集合)
  * 则判定为"同一种可堆叠", 忽略 NBT 数值差异。词缀装备均不可堆叠 (maxStackSize=1), 无合并丢数据风险。
+ *
+ * <p>注意：神化宝石的 NBT 也带 affix_data (稀有度)，但宝石可堆叠。身份判定已排除
+ * maxStackSize &gt; 1 的物品并拒绝空词缀集合，否则宝石会在保险库/漏斗等插入时被按稀有度合并、
+ * 丢掉宝石类型 (见 ApotheosisItemMatcher#isAffixItem / #sameAffixIdentity)。
  */
 @Mixin(ItemHandlerHelper.class)
 public abstract class ItemHandlerHelperMixin

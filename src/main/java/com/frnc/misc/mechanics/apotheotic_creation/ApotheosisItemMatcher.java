@@ -27,6 +27,14 @@ public class ApotheosisItemMatcher
     /** 该物品是否为神化词缀装备 */
     public static boolean isAffixItem(ItemStack stack)
     {
+        // 神化宝石 (apotheosis:gem) 的 NBT 里同样带 affix_data —— GemItem 会调用
+        // AffixHelper.setRarity 把稀有度写进 affix_data.rarity。但宝石是可堆叠物品
+        // (Item.Properties 默认 maxStackSize = 64)，若把宝石也当作"同身份可堆叠"，
+        // 任何走 ItemHandlerHelper.canItemStacksStack 的插入（保险库、漏斗、打包机、
+        // 仓管取出等）都会把同稀有度的不同宝石合并进同一格，只保留第一颗的 NBT，
+        // 表现为"宝石进保险库后种类变少、总数不变"。词缀装备都是不可堆叠的，
+        // 所以这里只放行 maxStackSize == 1 的物品。
+        if (stack.getMaxStackSize() > 1) return false;
         CompoundTag tag = stack.getTag();
         return tag != null && tag.contains(AFFIX_DATA_TAG);
     }
@@ -43,6 +51,9 @@ public class ApotheosisItemMatcher
 
         Set<String> idsA = affixIds(a);
         Set<String> idsB = affixIds(b);
+        // 宝石这类"有 affix_data 但没有词缀"的物品，词缀集合为空；
+        // 空集合必须判为不同身份，否则同稀有度的宝石会被当成同一种合并。
+        if (idsA.isEmpty() || idsB.isEmpty()) return false;
         return idsA.equals(idsB);
     }
 
