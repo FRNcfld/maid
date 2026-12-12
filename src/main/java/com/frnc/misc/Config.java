@@ -20,13 +20,20 @@ public class Config
             .comment("Master switch for the Apotheosis + L2Hostility integration: makes mobs spawned by Apotheosis spawners (including chorus-fruit No-AI spawners) receive L2Hostility levels and affixes")
             .define("apotheosisL2HostilityFixEnabled", true);
 
+    private static final ForgeConfigSpec.DoubleValue SPORE_ANVIL_MERGE_STAT_MULTIPLIER = BUILDER
+            .comment("Spore 铁砧合并时，附加伤害/保护/韧性/幸运/额外耐久的上限 = Spore 配置值 × 该倍数（默认 5）")
+            .defineInRange("sporeAnvilMergeStatMultiplier", 5.0D, 1.0D, 100.0D);
+
     static final ForgeConfigSpec SPEC = BUILDER.build();
 
     public static boolean apotheosisL2HostilityFixEnabled;
+
+    public static double sporeAnvilMergeStatMultiplier = 5.0D;
 
     @SubscribeEvent
     static void onLoad(final ModConfigEvent event)
     {
         apotheosisL2HostilityFixEnabled = APOTHESIS_L2HOSTILITY_FIX_ENABLED.get();
+        sporeAnvilMergeStatMultiplier = SPORE_ANVIL_MERGE_STAT_MULTIPLIER.get();
     }
 }
