@@ -182,6 +182,11 @@ dependencies {
 
     implementation fg.deobf("curse.maven:fungal-infection-spore-678295:8342816")
 
+    // JEI: 编译期需要（本模组给 Spore 的机器补「+ 号配方转移」，实现 IModPlugin）。
+    // 运行期由整合包提供，因此只用 compileOnly；开发环境要测 JEI 功能时，把 jar 丢进 run/mods 即可。
+    // Modrinth 坐标用 项目 ID + 版本 ID，锁定 1.20.1 Forge 15.75.0.244，避免只写版本号解析到别的 MC 版本。
+    compileOnly fg.deobf("maven.modrinth:u6dRKJwZ:8v3RFqan")
+
     implementation fg.deobf("maven.modrinth:cPle5Z8G:En1Ihw7Y") // The Endergetic Expansion
 
     // Endergetic 的必需前置库: blueprint (Team Abnormals, 7.1.4 满足 [7.1.0,) 要求)
