@@ -35,7 +35,9 @@
         "spore.OrganiteBlockMixin",
         "spore.SporeHorseFleshArmorMixin",
         "spore.SporeHorseLivingArmorMixin",
-        "spore.SporeBurstSupportMixin"
+        "spore.SporeBurstSupportMixin",
+        "sentry.DynamicRecipeManagerMixin",
+        "sentry.RecipeManagerAccessor"
     ],
     "client": [
         "client.BrandingControlMixin",
