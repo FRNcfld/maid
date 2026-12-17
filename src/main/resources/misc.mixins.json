@@ -37,7 +37,9 @@
         "spore.SporeHorseLivingArmorMixin",
         "spore.SporeBurstSupportMixin",
         "sentry.DynamicRecipeManagerMixin",
-        "sentry.RecipeManagerAccessor"
+        "sentry.RecipeManagerAccessor",
+        "cmpackagecouriers.PortableStockTickerMenuMixin",
+        "fxntstorage.FeederUpgradeMixin"
     ],
     "client": [
         "client.BrandingControlMixin",
