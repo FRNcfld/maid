@@ -26,7 +26,7 @@ public class Config
             .defineInRange("sporeAnvilMergeStatMultiplier", 5.0D, 1.0D, 100.0D);
 
     private static final ForgeConfigSpec.IntValue MAX_SPORE_ILLUSIONS_PER_LEVEL = BUILDER
-            .comment("每个维度最多保留的 spore:illusion 实体数。Spore 的消散上限不包含这类实体，Delusionare 长时间存活会不断召唤并累积大量幻影，严重拖慢服务端 tick。超过该值后每 32 tick 最多清理 512 个；设为 0 关闭此限制。")
+            .comment("每个维度最多保留的 spore:illusion 实体数。由 Spore 的消失管理系统（HandlerEvents.cleanUpMobs，约每 1200 tick）作为额外类别执行：遵守 Spore 的禁用开关、despawn_blacklist、命名实体豁免，并按离玩家最远优先移除。设为 0 关闭。")
             .defineInRange("maxSporeIllusionsPerLevel", 64, 0, 4096);
 
     static final ForgeConfigSpec SPEC = BUILDER.build();

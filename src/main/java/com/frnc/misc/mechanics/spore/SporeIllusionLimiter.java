@@ -1,81 +1,83 @@
 package com.frnc.misc.mechanics.spore;
 
+import com.Harbinger.Spore.Core.SConfig;
 import com.Harbinger.Spore.Core.Sentities;
+import com.Harbinger.Spore.sEvents.HandlerEvents;
 import com.frnc.misc.Config;
-import com.frnc.misc.Misc;
-import net.minecraft.server.MinecraftServer;
+import com.mojang.logging.LogUtils;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.registries.ForgeRegistries;
+import org.slf4j.Logger;
 
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 限制每个维度中 {@code spore:illusion} 的数量，防止幻影无限累积拖垮服务端。
+ * 将 {@code spore:illusion} 接入 Spore 的消失管理系统。
  *
- * <p>Spore 配置里的消散上限没有覆盖 Delusionare 通过法术召唤的幻影实体；
- * 只要 Delusionare（或 Howler、Madness 效果等召唤源）持续存在，
- * {@code spore:illusion} 就会只增不减。实测一个存档里有 2116 只，单这一种实体就占了
- * 服务端活跃 tick 采样时间的约 84%。
+ * <p>{@code SporeDespawnMixin} 在 Spore 的 {@code HandlerEvents.cleanUpMobs} 末尾调用本类，
+ * 因此幻术体现在由 Spore 自己的 1200 tick 清理周期管理；Spore 的
+ * {@code dissableDespawnSystem}（关闭开关）、{@code despawn_blacklist} 和命名实体豁免都会生效，
+ * 且最终调用 Spore 自己的 {@code despawnExcess}：按离玩家最远优先削减到上限。
  *
- * <p>超过 {@code maxSporeIllusionsPerLevel} 时，每 32 tick 清理最多 512 只，只删除多余的、
- * 不打断正常战斗。配置设为 0 可完全关闭此限制。
+ * <p>上限使用 misc 的 {@code maxSporeIllusionsPerLevel}（默认 64/维度）：Spore 的配置里没有
+ * 单独的 illusion 类别，硬塞进普通感染体/蠕染体会造成不同类别的上限互相挤占。
  */
-@Mod.EventBusSubscriber(modid = Misc.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class SporeIllusionLimiter
 {
-    private static final int SWEEP_INTERVAL_TICKS = 32;
-    private static final int MAX_REMOVALS_PER_SWEEP = 512;
+    private static final Logger LOGGER = LogUtils.getLogger();
 
     private SporeIllusionLimiter()
     {
     }
 
-    @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event)
+    /** 由 Spore 的 cleanUpMobs 清理流程调用。 */
+    public static void despawnExcess(ServerLevel level)
     {
-        if (event.phase != TickEvent.Phase.END)
-        {
-            return;
-        }
-
         int cap = Config.maxSporeIllusionsPerLevel;
         if (cap <= 0)
         {
             return;
         }
 
-        MinecraftServer server = event.getServer();
-        if (server.getTickCount() % SWEEP_INTERVAL_TICKS != 0)
+        List<? extends String> blacklist = SConfig.SERVER.despawn_blacklist.get();
+        List<Entity> illusions = new ArrayList<>();
+        for (Entity entity : level.getAllEntities())
+        {
+            if (entity.getType() != Sentities.ILLUSION.get())
+            {
+                continue;
+            }
+            if (entity.hasCustomName())
+            {
+                continue;
+            }
+            ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(entity.getType());
+            if (id != null && blacklist.contains(id.toString()))
+            {
+                continue;
+            }
+            illusions.add(entity);
+        }
+
+        if (illusions.size() <= cap)
         {
             return;
         }
 
-        for (ServerLevel level : server.getAllLevels())
+        try
         {
-            List<Entity> illusions = new ArrayList<>();
-            for (Entity entity : level.getAllEntities())
-            {
-                if (entity.getType() == Sentities.ILLUSION.get())
-                {
-                    illusions.add(entity);
-                }
-            }
-
-            int excess = illusions.size() - cap;
-            if (excess <= 0)
-            {
-                continue;
-            }
-
-            int toRemove = Math.min(excess, MAX_REMOVALS_PER_SWEEP);
-            for (int i = 0; i < toRemove; i++)
-            {
-                illusions.get(illusions.size() - 1 - i).discard();
-            }
+            Method method = HandlerEvents.class.getDeclaredMethod("despawnExcess",
+                    ServerLevel.class, List.class, int.class);
+            method.setAccessible(true);
+            method.invoke(null, level, illusions, cap);
+        }
+        catch (ReflectiveOperationException | RuntimeException exception)
+        {
+            LOGGER.error("[misc] 调用 Spore 消失系统处理幻术体失败", exception);
         }
     }
 }

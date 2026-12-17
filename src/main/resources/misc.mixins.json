@@ -36,6 +36,7 @@
         "spore.SporeHorseFleshArmorMixin",
         "spore.SporeHorseLivingArmorMixin",
         "spore.SporeBurstSupportMixin",
+        "spore.SporeDespawnMixin",
         "sentry.DynamicRecipeManagerMixin",
         "sentry.RecipeManagerAccessor",
         "cmpackagecouriers.PortableStockTickerMenuMixin",
