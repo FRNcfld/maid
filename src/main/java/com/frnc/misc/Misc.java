@@ -2,11 +2,17 @@ package com.frnc.misc;
 
 import com.frnc.misc.mechanics.CreateModification.CreateConfigHandler;
 import com.frnc.misc.mechanics.apotheotic_l2hostility.ApotheoticL2HostilityConfigHandler;
+import com.frnc.misc.mechanics.curse_break.CurseBreakBrewing;
+import com.frnc.misc.mechanics.curse_break.CurseBreakEffects;
+import com.frnc.misc.mechanics.curse_break.CurseBreakItems;
+import com.frnc.misc.mechanics.curse_break.CurseBreakPotions;
 import com.frnc.misc.mechanics.recall_potion.RecallPotionItems;
 import com.frnc.misc.mechanics.timid_curse.TimidCurseItems;
 import com.mojang.logging.LogUtils;
 import dev.xkmc.l2hostility.init.registrate.LHBlocks;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
@@ -56,6 +62,11 @@ public class Misc
         // Register 「回归药水」(Recall Potion) 消耗品
         RecallPotionItems.ITEMS.register(modEventBus);
 
+        // Register 「破咒秘药」与喷溅型: 效果 / 药水 / 物品
+        CurseBreakEffects.EFFECTS.register(modEventBus);
+        CurseBreakPotions.POTIONS.register(modEventBus);
+        CurseBreakItems.ITEMS.register(modEventBus);
+
         // Register our mod's ForgeConfigSpec so that Forge can create and load the config file for us
         context.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }
@@ -67,6 +78,9 @@ public class Misc
 
         // Allow L2Hostility to level No-AI mobs (Apotheosis chorus-fruit spawners)
         ApotheoticL2HostilityConfigHandler.applyOverrides();
+
+        // 炼药台配方: 破咒秘药基础版 / 升级版 / 喷溅型
+        event.enqueueWork(CurseBreakBrewing::register);
     }
 
     // Add the frnc block item to the building blocks tab
@@ -77,6 +91,12 @@ public class Misc
         {
             event.accept(TimidCurseItems.CURSE_OF_TIMID.get());
             event.accept(RecallPotionItems.RECALL_POTION.get());
+            event.accept(CurseBreakItems.CURSE_BREAK_POTION.get().getDefaultInstance());
+            event.accept(PotionUtils.setPotion(new ItemStack(CurseBreakItems.CURSE_BREAK_POTION.get()),
+                    CurseBreakPotions.LONG_CURSE_BREAK.get()));
+            event.accept(CurseBreakItems.SPLASH_CURSE_BREAK_POTION.get().getDefaultInstance());
+            event.accept(PotionUtils.setPotion(new ItemStack(CurseBreakItems.SPLASH_CURSE_BREAK_POTION.get()),
+                    CurseBreakPotions.LONG_CURSE_BREAK.get()));
         }
     }
 
