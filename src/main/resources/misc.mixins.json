@@ -9,6 +9,7 @@
     },
     "mixins": [
         "create.PackagerBlockEntityMixin",
+        "createoreexcavation.OreVeinAtlasMenuMixin",
         "spore.AdaptableProjectileGuardMixin",
         "spore.BileProjectileGuardMixin",
         "spore.HarpoonProjectileGuardMixin",
