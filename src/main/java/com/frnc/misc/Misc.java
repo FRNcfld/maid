@@ -4,7 +4,6 @@ import com.frnc.misc.mechanics.CreateModification.CreateConfigHandler;
 import com.frnc.misc.mechanics.apotheotic_l2hostility.ApotheoticL2HostilityConfigHandler;
 import com.frnc.misc.mechanics.curse_break.CurseBreakBrewing;
 import com.frnc.misc.mechanics.curse_break.CurseBreakEffects;
-import com.frnc.misc.mechanics.curse_break.CurseBreakItems;
 import com.frnc.misc.mechanics.curse_break.CurseBreakPotions;
 import com.frnc.misc.mechanics.recall_potion.RecallPotionItems;
 import com.frnc.misc.mechanics.timid_curse.TimidCurseItems;
@@ -12,6 +11,7 @@ import com.mojang.logging.LogUtils;
 import dev.xkmc.l2hostility.init.registrate.LHBlocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
@@ -19,6 +19,8 @@ import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.MissingMappingsEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -62,10 +64,9 @@ public class Misc
         // Register 「回归药水」(Recall Potion) 消耗品
         RecallPotionItems.ITEMS.register(modEventBus);
 
-        // Register 「破咒秘药」与喷溅型: 效果 / 药水 / 物品
+        // Register 「破咒秘药」: 效果 / 药水 (瓶子使用原版药水物品)
         CurseBreakEffects.EFFECTS.register(modEventBus);
         CurseBreakPotions.POTIONS.register(modEventBus);
-        CurseBreakItems.ITEMS.register(modEventBus);
 
         // Register our mod's ForgeConfigSpec so that Forge can create and load the config file for us
         context.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
@@ -79,7 +80,7 @@ public class Misc
         // Allow L2Hostility to level No-AI mobs (Apotheosis chorus-fruit spawners)
         ApotheoticL2HostilityConfigHandler.applyOverrides();
 
-        // 炼药台配方: 破咒秘药基础版 / 升级版 / 喷溅型
+        // 炼药台配方: 破咒秘药基础版 / 升级版
         event.enqueueWork(CurseBreakBrewing::register);
     }
 
@@ -91,12 +92,12 @@ public class Misc
         {
             event.accept(TimidCurseItems.CURSE_OF_TIMID.get());
             event.accept(RecallPotionItems.RECALL_POTION.get());
-            event.accept(CurseBreakItems.CURSE_BREAK_POTION.get().getDefaultInstance());
-            event.accept(PotionUtils.setPotion(new ItemStack(CurseBreakItems.CURSE_BREAK_POTION.get()),
-                    CurseBreakPotions.LONG_CURSE_BREAK.get()));
-            event.accept(CurseBreakItems.SPLASH_CURSE_BREAK_POTION.get().getDefaultInstance());
-            event.accept(PotionUtils.setPotion(new ItemStack(CurseBreakItems.SPLASH_CURSE_BREAK_POTION.get()),
-                    CurseBreakPotions.LONG_CURSE_BREAK.get()));
+            event.accept(PotionUtils.setPotion(new ItemStack(Items.POTION), CurseBreakPotions.CURSE_BREAK.get()));
+            event.accept(PotionUtils.setPotion(new ItemStack(Items.POTION), CurseBreakPotions.LONG_CURSE_BREAK.get()));
+            event.accept(PotionUtils.setPotion(new ItemStack(Items.SPLASH_POTION), CurseBreakPotions.CURSE_BREAK.get()));
+            event.accept(PotionUtils.setPotion(new ItemStack(Items.SPLASH_POTION), CurseBreakPotions.LONG_CURSE_BREAK.get()));
+            event.accept(PotionUtils.setPotion(new ItemStack(Items.LINGERING_POTION), CurseBreakPotions.CURSE_BREAK.get()));
+            event.accept(PotionUtils.setPotion(new ItemStack(Items.LINGERING_POTION), CurseBreakPotions.LONG_CURSE_BREAK.get()));
         }
     }
 
@@ -110,6 +111,31 @@ public class Misc
         // 覆写 Create 锁链传送带最大连接长度 (32 -> 512):
         // 该值位于 SERVER 配置, 进服时才加载, 故不能在 commonSetup 调用; ServerStarting 晚于配置加载
         CreateConfigHandler.applyOverrides();
+    }
+
+    /**
+     * 旧版破咒秘药使用自定义瓶物品 (misc:curse_break_potion / misc:splash_curse_break_potion)。
+     * 改为标准药水路线后, 在读取旧存档时把它们直接重映射为原版药水物品;
+     * ItemStack 上的 Potion NBT 会原样保留, 因此旧物品不会丢失。
+     */
+    @SubscribeEvent
+    public void onMissingMappings(MissingMappingsEvent event)
+    {
+        for (var mapping : event.getAllMappings(ForgeRegistries.Keys.ITEMS))
+        {
+            if (!Misc.MOD_ID.equals(mapping.getKey().getNamespace()))
+            {
+                continue;
+            }
+            switch (mapping.getKey().getPath())
+            {
+                case "curse_break_potion" -> mapping.remap(Items.POTION);
+                case "splash_curse_break_potion" -> mapping.remap(Items.SPLASH_POTION);
+                default ->
+                {
+                }
+            }
+        }
     }
 
     // You can use EventBusSubscriber to automatically register all static methods in the class annotated with @SubscribeEvent

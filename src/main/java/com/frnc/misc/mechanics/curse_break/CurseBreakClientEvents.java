@@ -1,17 +1,22 @@
 package com.frnc.misc.mechanics.curse_break;
 
 import com.frnc.misc.Misc;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterColorHandlersEvent;
+import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * 破咒秘药(饮用型 / 喷溅型)的客户端物品着色:
- * 药水模型复用了原版的液体覆盖层贴图 (item/potion_overlay),
- * 这里把第 0 层染成破咒效果色, 第 1 层(瓶身)保持原色。
+ * 标准药水路线的破咒秘药(饮用型/喷溅型/滞留型)的客户端说明文字。
+ * 名称、效果与颜色都由原版药水物品和药水注册表处理, 这里只补上额外说明行。
  */
-@Mod.EventBusSubscriber(modid = Misc.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = Misc.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class CurseBreakClientEvents
 {
     private CurseBreakClientEvents()
@@ -19,10 +24,19 @@ public final class CurseBreakClientEvents
     }
 
     @SubscribeEvent
-    public static void onRegisterItemColors(RegisterColorHandlersEvent.Item event)
+    public static void onItemTooltip(ItemTooltipEvent event)
     {
-        event.register((stack, tintIndex) -> tintIndex == 0 ? CurseBreakEffects.CURSE_BREAK_COLOR : -1,
-                CurseBreakItems.CURSE_BREAK_POTION.get(),
-                CurseBreakItems.SPLASH_CURSE_BREAK_POTION.get());
+        ItemStack stack = event.getItemStack();
+        if (!stack.is(Items.POTION) && !stack.is(Items.SPLASH_POTION) && !stack.is(Items.LINGERING_POTION))
+        {
+            return;
+        }
+        Potion potion = PotionUtils.getPotion(stack);
+        if (potion == CurseBreakPotions.CURSE_BREAK.get()
+                || potion == CurseBreakPotions.LONG_CURSE_BREAK.get())
+        {
+            event.getToolTip().add(Component.translatable("tooltip.misc.curse_break_potion")
+                    .withStyle(ChatFormatting.GOLD));
+        }
     }
 }

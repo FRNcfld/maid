@@ -22,11 +22,11 @@ import java.util.function.Supplier;
  *       → 基础版破咒秘药 (30 秒);</li>
  *   <li>基础版破咒秘药 + 永恒嗜魔弹 (l2hostility:eternal_witch_charge)
  *       → 升级版破咒秘药 (3 分钟);</li>
- *   <li>基础版 / 升级版破咒秘药 + 火药 → 对应的喷溅型破咒秘药。</li>
  * </ul>
  *
- * <p>基础版与升级版共用同一个物品, 通过堆叠上的 {@code Potion} NBT 区分,
- * 因此升级与喷溅配方必须按 NBT 匹配输入, 使用自定义 {@link IBrewingRecipe}。
+ * <p>使用原版药水瓶物品; 基础版与升级版通过堆叠上的 {@code Potion} NBT 区分,
+ * 因此升级配方必须按 NBT 匹配输入, 使用自定义 {@link IBrewingRecipe}。
+ * 喷溅型/滞留型转换由原版 {@code PotionBrewing} 的容器配方自动处理。
  */
 public final class CurseBreakBrewing
 {
@@ -52,42 +52,22 @@ public final class CurseBreakBrewing
             return;
         }
 
-        Item baseItem = CurseBreakItems.CURSE_BREAK_POTION.get();
-        Item splashItem = CurseBreakItems.SPLASH_CURSE_BREAK_POTION.get();
-
         // 恶意净化药水 + 破咒遗骨 → 基础版破咒秘药 (30 秒)
         BrewingRecipeRegistry.addRecipe(new BrewingRecipe(
                 Ingredient.of(bottleOfSanity),
                 Ingredient.of(imagineBreaker),
-                potionStack(baseItem, CurseBreakPotions.CURSE_BREAK.get())));
+                potionStack(Items.POTION, CurseBreakPotions.CURSE_BREAK.get())));
 
         // 基础版破咒秘药 + 永恒嗜魔弹 → 升级版破咒秘药 (3 分钟)
         BrewingRecipeRegistry.addRecipe(new PotionMixRecipe(
-                stack -> isBasePotion(stack, baseItem),
+                CurseBreakBrewing::isBasePotion,
                 stack -> stack.is(eternalWitchCharge),
-                () -> potionStack(baseItem, CurseBreakPotions.LONG_CURSE_BREAK.get())));
-
-        // 基础版破咒秘药 + 火药 → 喷溅型破咒秘药
-        BrewingRecipeRegistry.addRecipe(new PotionMixRecipe(
-                stack -> isBasePotion(stack, baseItem),
-                stack -> stack.is(Items.GUNPOWDER),
-                () -> potionStack(splashItem, CurseBreakPotions.CURSE_BREAK.get())));
-
-        // 升级版破咒秘药 + 火药 → 喷溅型升级版破咒秘药
-        BrewingRecipeRegistry.addRecipe(new PotionMixRecipe(
-                stack -> isLongPotion(stack, baseItem),
-                stack -> stack.is(Items.GUNPOWDER),
-                () -> potionStack(splashItem, CurseBreakPotions.LONG_CURSE_BREAK.get())));
+                () -> potionStack(Items.POTION, CurseBreakPotions.LONG_CURSE_BREAK.get())));
     }
 
-    private static boolean isBasePotion(ItemStack stack, Item baseItem)
+    private static boolean isBasePotion(ItemStack stack)
     {
-        return stack.is(baseItem) && CurseBreakPotions.potionOf(stack) == CurseBreakPotions.CURSE_BREAK.get();
-    }
-
-    private static boolean isLongPotion(ItemStack stack, Item baseItem)
-    {
-        return stack.is(baseItem) && CurseBreakPotions.potionOf(stack) == CurseBreakPotions.LONG_CURSE_BREAK.get();
+        return stack.is(Items.POTION) && CurseBreakPotions.potionOf(stack) == CurseBreakPotions.CURSE_BREAK.get();
     }
 
     private static ItemStack potionStack(Item item, Potion potion)

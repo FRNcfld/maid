@@ -17,6 +17,7 @@
         "spore.SyringeProjectileGuardMixin",
         "ItemHandlerHelperMixin",
         "AnvilMutationMergeMixin",
+        "PlayerSweepMixin",
         "kubejs.KubeJSCustomIngredientMixin",
         "l2hostility.DivinityCrossMixin",
         "l2hostility.InfinityGloveMixin",

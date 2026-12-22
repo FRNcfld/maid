@@ -6,12 +6,18 @@
     "item.misc.recall_potion": "回归药水",
     "tooltip.misc.recall_potion": "长按饮用，传送回你的个人复活点。",
     "tooltip.misc.recall_potion.1": "温馨提示：跨维度有效。",
-    "item.misc.curse_break_potion": "破咒秘药",
-    "item.misc.splash_curse_break_potion": "喷溅型破咒秘药",
+    "item.minecraft.potion.effect.curse_break": "破咒秘药",
+    "item.minecraft.potion.effect.long_curse_break": "破咒秘药",
+    "item.minecraft.splash_potion.effect.curse_break": "喷溅型破咒秘药",
+    "item.minecraft.splash_potion.effect.long_curse_break": "喷溅型破咒秘药",
+    "item.minecraft.lingering_potion.effect.curse_break": "滞留型破咒秘药",
+    "item.minecraft.lingering_potion.effect.long_curse_break": "滞留型破咒秘药",
     "effect.misc.curse_break": "破咒",
     "tooltip.misc.curse_break_potion": "造成的所有伤害变为真实伤害，无视护甲、减伤与免伤，直接作用于生命值。",
     "message.misc.no_hostility_spawner.on": "该刷怪笼已被净化：之后生成的生物不会获得恶意等级与词条。",
     "message.misc.no_hostility_spawner.off": "该刷怪笼已恢复正常：之后生成的生物会重新获得恶意等级与词条。",
     "tooltip.misc.gas_mask_curio": "免疫真菌感染与孢子毒气（不提供护甲）。",
-    "tooltip.misc.divinity_cross": "净化效果不会清除正面效果"
+    "tooltip.misc.divinity_cross": "净化效果不会清除正面效果",
+    "enchantment.minecraft.sweeping.desc": "增加横扫攻击的伤害。同一把武器同时带有剑风时，横扫命中的其他目标也会受到这把武器上附魔造成的状态效果。",
+    "enchantment.l2complements.wind_sweep.desc": "增加横扫范围。同一把武器同时带有横扫之刃时，横扫命中的其他目标也会受到这把武器上附魔造成的状态效果。"
 }

@@ -15,6 +15,9 @@ import net.minecraftforge.registries.RegistryObject;
  *   <li>misc:curse_break — 基础版破咒秘药, 持续时间 30 秒;</li>
  *   <li>misc:long_curse_break — 升级版破咒秘药 (永恒嗜魔弹酿制), 持续时间 3 分钟。</li>
  * </ul>
+ *
+ * <p>药水通过原版药水瓶 (minecraft:potion / splash_potion / lingering_potion) 携带,
+ * 本类只注册 {@link Potion}, 不再注册自定义瓶子物品。
  */
 public final class CurseBreakPotions
 {
@@ -49,4 +52,3 @@ public final class CurseBreakPotions
                 : CURSE_BREAK.get();
     }
 }
-
