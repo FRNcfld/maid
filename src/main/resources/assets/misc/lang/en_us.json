@@ -18,6 +18,6 @@
     "message.misc.no_hostility_spawner.off": "Spawner restored: future spawns will gain malice levels and traits again.",
     "tooltip.misc.gas_mask_curio": "Immune to fungal infection and spore gas (grants no armor).",
     "tooltip.misc.divinity_cross": "Cleanse effect will not clear beneficial effects",
-    "enchantment.minecraft.sweeping.desc": "Increases sweeping attack damage. When the same weapon also has Wind Sweep, other targets hit by the sweep also receive the weapon's on-hit enchantment effects.",
-    "enchantment.l2complements.wind_sweep.desc": "Increases sweep range. When the same weapon also has Sweeping Edge, other targets hit by the sweep also receive the weapon's on-hit enchantment effects."
+    "enchantment.minecraft.sweeping.desc": "Increases sweeping attack damage. When the same weapon also has Wind Sweep, other targets hit by the sweep or by the weapon's attack affixes also receive the weapon's on-hit enchantment effects.",
+    "enchantment.l2complements.wind_sweep.desc": "Increases sweep range. When the same weapon also has Sweeping Edge, other targets hit by the sweep or by the weapon's attack affixes also receive the weapon's on-hit enchantment effects."
 }

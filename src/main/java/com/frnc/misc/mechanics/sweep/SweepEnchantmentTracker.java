@@ -3,7 +3,6 @@ package com.frnc.misc.mechanics.sweep;
 import com.frnc.misc.Misc;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -25,13 +24,15 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 在 {@code Player.attack} 期间收集被玩家攻击命中的非主目标, 并在攻击结束时对它们补上
+ * 在 {@code Player.attack} 期间收集被玩家造成的额外命中, 并在攻击结束时对它们补上
  * 主手武器附魔的 {@code doPostAttack} 效果。
  *
- * <p>主目标由原版 {@code EnchantmentHelper.doPostDamageEffects} 处理; 这里只处理
- * {@code Player.attack} 的横扫循环额外命中的目标。攻击上下文在 {@code Player.attack}
- * 的首尾注入中维护, 目标则从 {@code LivingHurtEvent} 中收集, 以避免与其它模组在
- * {@code Player.attack} 的 {@code LivingEntity.hurt} 调用点上的 {@code @Redirect} 冲突。
+ * <p>主目标由原版 {@code EnchantmentHelper.doPostDamageEffects} 处理; 这里处理额外的目标命中:
+ * 原版横扫是 {@code PLAYER_ATTACK}, 而武器攻击词条/能力造成的额外伤害可能是
+ * {@code MOB_ATTACK} 等其它类型 (例如 Apotheosis 的 Thunderstruck)。因此这里按伤害来源实体筛选,
+ * 不限定伤害类型。攻击上下文在 {@code Player.attack} 的首尾注入中维护, 目标则从
+ * {@code LivingHurtEvent} 中收集, 以避免与其它模组在 {@code Player.attack} 的
+ * {@code LivingEntity.hurt} 调用点上的 {@code @Redirect} 冲突。
  */
 @Mod.EventBusSubscriber(modid = Misc.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class SweepEnchantmentTracker
@@ -63,7 +64,7 @@ public final class SweepEnchantmentTracker
     }
 
     /**
-     * 在 {@code Player.attack} 返回时结束上下文, 对本次攻击中收集到的横扫目标补上武器附魔效果。
+     * 在 {@code Player.attack} 返回时结束上下文, 对本次攻击中收集到的额外目标补上武器附魔效果。
      */
     public static void endAttack()
     {
@@ -76,12 +77,12 @@ public final class SweepEnchantmentTracker
         AttackContext context = contexts.pop();
         if (context.weaponEnchantments == null
                 || context.weaponEnchantments.isEmpty()
-                || context.sweepTargets.isEmpty())
+                || context.extraTargets.isEmpty())
         {
             return;
         }
 
-        for (LivingEntity target : context.sweepTargets)
+        for (LivingEntity target : context.extraTargets)
         {
             for (Map.Entry<Enchantment, Integer> entry : context.weaponEnchantments.entrySet())
             {
@@ -91,9 +92,10 @@ public final class SweepEnchantmentTracker
     }
 
     /**
-     * 收集本次 {@code Player.attack} 中除主目标外的玩家攻击命中。
+     * 收集本次 {@code Player.attack} 中除主目标外的、由玩家造成的额外命中。
+     * 不限制伤害类型, 以便同时覆盖原版横扫 (PLAYER_ATTACK) 和攻击词条 (例如 Thunderstruck, MOB_ATTACK)。
      * 使用 {@code receiveCanceled = true}, 保证即使伤害事件被其它模组取消(例如破咒效果接管伤害),
-     * 横扫目标仍能获得附魔效果; 这与主目标在 hurt 返回后照常执行 post-attack 附魔的行为一致。
+     * 额外目标仍能获得附魔效果; 这与主目标在 hurt 返回后照常执行 post-attack 附魔的行为一致。
      */
     @SubscribeEvent(priority = EventPriority.HIGHEST, receiveCanceled = true)
     public static void onLivingHurt(LivingHurtEvent event)
@@ -111,7 +113,7 @@ public final class SweepEnchantmentTracker
         }
 
         DamageSource source = event.getSource();
-        if (!source.is(DamageTypes.PLAYER_ATTACK) || source.getEntity() != context.player)
+        if (source.getEntity() != context.player)
         {
             return;
         }
@@ -121,7 +123,7 @@ public final class SweepEnchantmentTracker
         {
             return;
         }
-        context.sweepTargets.add(target);
+        context.extraTargets.add(target);
     }
 
     private static final class AttackContext
@@ -129,7 +131,7 @@ public final class SweepEnchantmentTracker
         private final Player player;
         private final Entity primaryTarget;
         private final Map<Enchantment, Integer> weaponEnchantments;
-        private final Set<LivingEntity> sweepTargets = new LinkedHashSet<>();
+        private final Set<LivingEntity> extraTargets = new LinkedHashSet<>();
 
         private AttackContext(Player player, Entity primaryTarget, Map<Enchantment, Integer> weaponEnchantments)
         {

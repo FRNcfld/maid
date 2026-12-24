@@ -18,6 +18,6 @@
     "message.misc.no_hostility_spawner.off": "该刷怪笼已恢复正常：之后生成的生物会重新获得恶意等级与词条。",
     "tooltip.misc.gas_mask_curio": "免疫真菌感染与孢子毒气（不提供护甲）。",
     "tooltip.misc.divinity_cross": "净化效果不会清除正面效果",
-    "enchantment.minecraft.sweeping.desc": "增加横扫攻击的伤害。同一把武器同时带有剑风时，横扫命中的其他目标也会受到这把武器上附魔造成的状态效果。",
-    "enchantment.l2complements.wind_sweep.desc": "增加横扫范围。同一把武器同时带有横扫之刃时，横扫命中的其他目标也会受到这把武器上附魔造成的状态效果。"
+    "enchantment.minecraft.sweeping.desc": "增加横扫攻击的伤害。同一把武器同时带有剑风时，横扫或攻击词条额外命中的其他目标也会受到这把武器上附魔造成的状态效果。",
+    "enchantment.l2complements.wind_sweep.desc": "增加横扫范围。同一把武器同时带有横扫之刃时，横扫或攻击词条额外命中的其他目标也会受到这把武器上附魔造成的状态效果。"
 }
